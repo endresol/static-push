@@ -5,6 +5,11 @@ WordPress plugin that publishes a static copy of the site to **Cloudflare** or *
 
 Made because EtchwpKits Companion does far more than needed and Static Publisher is hard to use.
 
+## Install
+
+Download this repository (Code, Download ZIP) and put the inner `static-push` folder in `wp-content/plugins/`, or run
+`./build-zip.sh` and upload the zip it makes under Plugins, Add New.
+
 ## Use
 
 1. Fill in the **site address** (where the copy lives).
