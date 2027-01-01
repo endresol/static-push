@@ -29,23 +29,24 @@ final class Admin {
 		if ( 'toplevel_page_' . self::PAGE !== $hook ) {
 			return;
 		}
-		$url = plugins_url( 'assets/', __DIR__ );
-		$dir = dirname( __DIR__ ) . '/assets/';
-		wp_enqueue_style( 'static-push', $url . 'admin.css', array(), (string) filemtime( $dir . 'admin.css' ) );
-		wp_enqueue_script( 'static-push', $url . 'admin.js', array(), (string) filemtime( $dir . 'admin.js' ), true );
-		wp_add_inline_script(
-			'static-push',
-			'window.staticPush = ' . wp_json_encode(
-				array(
-					'ajax'  => admin_url( 'admin-ajax.php' ),
-					'nonce' => wp_create_nonce( 'static_push' ),
-					'zip'   => wp_nonce_url( admin_url( 'admin-post.php?action=static_push_zip' ), 'static_push_zip' ),
-					'state' => Job::view( Job::get() ),
-				),
-				JSON_HEX_TAG | JSON_HEX_AMP
-			) . ';',
-			'before'
+		self::enqueue(
+			'admin',
+			array(
+				'zip'   => wp_nonce_url( admin_url( 'admin-post.php?action=static_push_zip' ), 'static_push_zip' ),
+				'state' => Job::view( Job::get() ),
+			)
 		);
+	}
+
+	/** Loads $name.css and $name.js, with the part that talks to the job in front. */
+	public static function enqueue( string $name, array $data ): void {
+		$url     = plugins_url( 'assets/', __DIR__ );
+		$version = static fn( string $file ) => (string) filemtime( dirname( __DIR__ ) . "/assets/$file" );
+		$data   += array( 'ajax' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'static_push' ) );
+		wp_enqueue_style( "static-push-$name", "$url$name.css", array(), $version( "$name.css" ) );
+		wp_enqueue_script( 'static-push-client', $url . 'client.js', array(), $version( 'client.js' ), true );
+		wp_add_inline_script( 'static-push-client', 'window.staticPush = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
+		wp_enqueue_script( "static-push-$name", "$url$name.js", array( 'static-push-client' ), $version( "$name.js" ), true );
 	}
 
 	public static function ajax(): void {
@@ -54,6 +55,9 @@ final class Admin {
 			wp_send_json_error( 'You are not allowed to do this.', 403 );
 		}
 		try {
+			if ( 'status' === ( $_POST['do'] ?? '' ) ) {
+				wp_send_json_success( array( 'changed' => Changes::any( sanitize_key( $_POST['destination'] ?? '' ) ), 'job' => Job::view( Job::get() ) ) );
+			}
 			$state = match ( sanitize_key( $_POST['do'] ?? '' ) ) {
 				'start'  => Job::start( sanitize_key( $_POST['destination'] ?? '' ) ),
 				'step'   => Job::step(),

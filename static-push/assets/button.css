@@ -1,0 +1,31 @@
+#wpadminbar #wp-admin-bar-static-push > a { transition: none; }
+#wpadminbar #wp-admin-bar-static-push > a .ab-icon::before { content: "\f176"; top: 2px; }
+#wpadminbar #wp-admin-bar-static-push > a[data-look="changed"] { background: #2271b1; color: #fff; }
+#wpadminbar #wp-admin-bar-static-push > a[data-look="changed"]:is(:hover, :focus) { background: #135e96; color: #fff; }
+#wpadminbar #wp-admin-bar-static-push > a[data-look="ask"] { background: #996800; color: #fff; }
+#wpadminbar #wp-admin-bar-static-push > a:is([data-look="changed"], [data-look="ask"]) .ab-icon::before { color: inherit; }
+@media (max-width: 782px) { #wpadminbar li#wp-admin-bar-static-push { display: block; } }
+
+.sp-etch { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 26px; padding: 0 10px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--e-foreground-color, #eee); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.sp-etch[data-look="changed"] { border-color: var(--etch-primary, #59e8d8); color: var(--etch-primary, #59e8d8); }
+.sp-etch[data-look="ask"] { border-color: #f0b849; color: #f0b849; }
+.sp-etch:not(:disabled):hover { background: color-mix(in oklch, currentColor 15%, transparent); }
+.sp-etch:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.sp-etch:disabled { cursor: default; }
+.sp-etch:is([data-look="clean"], [data-look="unknown"]) { padding: 0 6px; opacity: .45; }
+.sp-etch:is([data-look="clean"], [data-look="unknown"]) span { display: none; }
+@media (max-width: 1300px) { .sp-etch { padding: 0 6px; } .sp-etch:not([data-look="busy"]) span { display: none; } }
+
+.sp-panel { position: fixed; z-index: 100000; box-sizing: border-box; width: min(340px, calc(100vw - 16px)); max-height: 70vh; overflow: auto; padding: 14px 16px; border: 1px solid #c3c4c7; border-left: 4px solid #2271b1; border-radius: 6px; background: #fff; color: #1d2327; box-shadow: 0 6px 24px rgb(0 0 0 / .25); font: 13px/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+.sp-panel[hidden] { display: none; }
+.sp-panel[data-kind="done"] { border-left-color: #00a32a; }
+.sp-panel[data-kind="failed"] { border-left-color: #d63638; }
+.sp-panel[data-kind="ask"] { border-left-color: #dba617; }
+.sp-panel strong { display: block; font-size: 14px; }
+.sp-panel p, .sp-panel ul { margin: 6px 0 0; }
+.sp-panel ul { padding-left: 18px; list-style: disc; }
+.sp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sp-actions :is(a, button) { padding: 4px 10px; border: 1px solid currentColor; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.sp-actions .sp-main { border-color: #2271b1; background: #2271b1; color: #fff; }
+.sp-actions :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.sp-dark { border-color: #444; background: #27272a; color: #eee; }

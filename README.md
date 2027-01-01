@@ -16,6 +16,22 @@ From the command line: `wp static-push publish cloudflare|github|zip [--yes]`.
 Tokens are stored encrypted, or can be set in `wp-config.php` as `STATIC_PUSH_CLOUDFLARE_TOKEN` and
 `STATIC_PUSH_GITHUB_TOKEN`.
 
+## The button in the admin bar and in Etch
+
+Once Cloudflare or GitHub is connected, administrators get a **Publish changes** button in the admin bar and, in the
+Etch builder, beside Save. It publishes to the place used last. When nothing has changed since then it is dimmed in
+Etch, and says "Published" in the admin bar, where it leads to the plugin's page.
+
+- Only saved work is published. With unsaved work in Etch it asks first: save and publish, or publish without it.
+- Questions and errors show in a small panel by the button. Keep the page open until it is done; if it is closed, the
+  publish goes on at the next page with the button.
+- What counts as a change: published content with its fields, terms and menus, media, the main WordPress settings, Etch
+  styles and loops, Automatic.css settings, theme and must-use plugin files, updated plugins, and this plugin's settings.
+  Drafts don't. Undoing a change makes the button clean again.
+- **Not noticed:** data a plugin keeps in its own tables (such as WS Form), other plugins' settings, a file replaced
+  under the same name, and pages that change with the date. Publish from the plugin's page then. The filter
+  `static_push_watched_options` adds option names.
+
 ## What it does
 
 - Visits the site as a logged-out visitor: all published content, archives, terms, the sitemap, and every
@@ -58,15 +74,20 @@ the page. Publishing then adds a small handler to the site's own Worker, at `/st
   the filter `static_push_extra_urls`.
 
 Filters: `static_push_extra_urls` (array of addresses), `static_push_html` ($html, $path),
-`static_push_request_options` (for a site behind a password).
+`static_push_request_options` (for a site behind a password),
+`static_push_watched_options` (array of option names that count as changes).
 
 ## Code
 
 `static-push/` is the plugin. `class-job.php` runs the steps (crawl, check, ask, publish), `class-crawler.php` and
-`class-urls.php` build the copy, and there is one class per destination. `class-forms.php` prepares the forms and
+`class-urls.php` build the copy, and there is one class per destination. `class-changes.php` decides
+whether anything changed (a fingerprint taken when a publish starts, compared with now), `class-button.php` and
+`assets/button.js` are the button, and `assets/client.js` talks to the job for both the button and the page. In Etch the button
+is put into `.action-bar__section.right`, which is not an official Etch hook: look there first if it goes missing after an
+Etch update. `class-forms.php` prepares the forms and
 `assets/form-worker.js` answers them. Tests: `wp eval-file tests/publishers.php` (full builds against stand-ins for both
 APIs) and `node --test tests/form-worker.test.mjs`. `./build-zip.sh` makes the upload zip.
 
 ## Status
 
-0.2.0, 2027-01-01. In use on mittpiemonte.no, form included. GitHub is tested against a stand-in only.
+0.3.0, 2027-01-01: the publish button. In use on mittpiemonte.no, form included. GitHub is tested against a stand-in only.

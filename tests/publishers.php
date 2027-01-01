@@ -232,6 +232,32 @@ try {
 	$s = $run( 'github' );
 	$check( 'GitHub: makes the branch when it is missing ' . $s['error'], 'done' === $s['stage'] && isset( $gh->refs['main'] ) && array() === $gh->objects[ $gh->refs['main'] ]['parents'] );
 
+	// Changes. Uses one temporary post, removed again below.
+	$cf->bindings = array( array( 'type' => 'assets' ) );
+	$s     = $run( 'cloudflare' );
+	$dirty = static fn() => Changes::any( 'cloudflare' );
+	$check( 'Changes: none right after publishing ' . $s['error'], 'done' === $s['stage'] && ! $dirty() );
+	$check( 'Changes: a place never published to counts as changed', Changes::any( 'nowhere' ) );
+	$temp = wp_insert_post( array( 'post_title' => 'Static Push test', 'post_type' => 'page', 'post_status' => 'draft' ) );
+	update_post_meta( $temp, '_edit_lock', time() . ':1' );
+	$check( 'Changes: a draft does not count', ! $dirty() );
+	wp_update_post( array( 'ID' => $temp, 'post_status' => 'publish' ) );
+	$check( 'Changes: a published page does', $dirty() );
+	$print = Changes::fingerprint();
+	update_post_meta( $temp, '_edit_lock', time() . ':2' );
+	$check( 'Changes: having it open in the editor does not', Changes::fingerprint() === $print );
+	update_post_meta( $temp, 'field', 'x' );
+	$check( 'Changes: a field value does', Changes::fingerprint() !== $print );
+	wp_delete_post( $temp, true );
+	$temp = 0;
+	$check( 'Changes: gone again when it is undone', ! $dirty() );
+	Settings::save( array( 'hidden' => true ) );
+	$check( 'Changes: our own settings count', $dirty() );
+	Settings::save( array( 'hidden' => false ) );
+	$time = microtime( true );
+	Changes::fingerprint();
+	$check( 'Changes: checking is quick (' . round( 1000 * ( microtime( true ) - $time ) ) . ' ms)', microtime( true ) - $time < 1 );
+
 	// Addresses.
 	$u = new Urls( 'http://a.local', 'https://b.no' );
 	$check( 'Addresses: every way of writing them', '"https://b.no/x" "https:\/\/b.no\/x" https%3A%2F%2Fb.no%2Fx "https://b.no" http://a.local.evil.no/ me@a.local' === $u->swap( '"http://a.local/x" "http:\/\/a.local\/x" http%3A%2F%2Fa.local%2Fx "//a.local" http://a.local.evil.no/ me@a.local' ) );
@@ -239,6 +265,9 @@ try {
 	$check( 'Addresses: moved into a folder', '<a href="/repo/x">' === ( new Urls( 'http://a.local', 'https://me.github.io/repo' ) )->move_root( '<a href="/x">', 'html' ) );
 	$check( 'Addresses: can not climb out', '/etc/passwd' === $u->resolve( '/../../etc/passwd' ) && null === $u->resolve( 'https://other.no/x' ) && '/a/c.css' === $u->resolve( '../c.css', '/a/b/x.css' ) );
 } finally {
+	if ( ! empty( $temp ) ) {
+		wp_delete_post( $temp, true );
+	}
 	foreach ( $keep as $name => $value ) {
 		null === $value ? delete_option( "static_push_$name" ) : update_option( "static_push_$name", $value, false );
 	}

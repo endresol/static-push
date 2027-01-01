@@ -64,6 +64,7 @@ final class Job {
 					'destination' => $destination,
 					'stage'       => 'crawl',
 					'started'     => time(),
+					'fingerprint' => Changes::fingerprint(), // From before the crawl: later edits still count as changes.
 					'message'     => 'Listing the pages',
 					'max_file'    => array( 'cloudflare' => 25, 'github' => 50, 'zip' => 1024 )[ $destination ] * MB_IN_BYTES,
 					'pages'       => 0,
@@ -168,7 +169,7 @@ final class Job {
 		}
 		self::slim( $state );
 		$last                          = (array) get_option( 'static_push_last', array() );
-		$last[ $state['destination'] ] = array_intersect_key( $state, array_flip( array( 'finished', 'pages', 'files' ) ) );
+		$last[ $state['destination'] ] = array_intersect_key( $state, array_flip( array( 'finished', 'pages', 'files', 'fingerprint' ) ) );
 		update_option( 'static_push_last', $last, false );
 	}
 
