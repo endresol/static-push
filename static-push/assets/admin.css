@@ -1,0 +1,26 @@
+.sp { max-width: 70rem; }
+.sp-lead { font-size: 1rem; margin: .25rem 0 1.25rem; color: #50575e; }
+.sp-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
+.sp-card h2 { margin: 0 0 .5rem; font-size: 1.125rem; }
+.sp-card > p { margin: 0 0 .5rem; }
+.sp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1rem; align-items: start; }
+.sp-grid .button-hero { width: 100%; }
+.sp-grid .sp-help:empty { display: none; }
+.sp-row { display: flex; gap: .5rem 1rem; align-items: center; flex-wrap: wrap; }
+.sp-form { display: grid; gap: .375rem; }
+.sp-form label { font-weight: 600; }
+.sp-form input:not([type="hidden"]), .sp-form select { width: 100%; max-width: 28rem; margin: 0; }
+.sp-form .sp-check { font-weight: 400; }
+.sp-form .sp-check input { width: auto; margin: 0 .25rem 0 0; }
+.sp-form .sp-row input { flex: 1 1 14rem; }
+.sp-form .sp-help { margin: 0 0 .5rem; }
+.sp-help { color: #50575e; font-size: .8125rem; }
+.sp details { margin-top: 1rem; }
+.sp summary { cursor: pointer; margin-bottom: .75rem; }
+.sp-notice { margin: .75rem 0 0 !important; padding: .5rem .75rem; border-left: 4px solid #00a32a; background: #edfaef; }
+.sp-notice.is-error { border-color: #d63638; background: #fcf0f1; }
+.sp-status[data-stage="failed"] { border-left: 4px solid #d63638; }
+.sp-status[data-stage="done"] { border-left: 4px solid #00a32a; }
+.sp-status[data-stage="ask"] { border-left: 4px solid #dba617; }
+.sp-status progress { width: 100%; height: .75rem; margin: .25rem 0 .75rem; }
+.sp-status ul { list-style: disc; padding-left: 1.25rem; margin: .75rem 0; overflow-wrap: anywhere; }
