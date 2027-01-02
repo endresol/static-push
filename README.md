@@ -95,4 +95,4 @@ APIs) and `node --test tests/form-worker.test.mjs`. `./build-zip.sh` makes the u
 
 ## Status
 
-0.3.0, 2027-01-01: the publish button. In use on mittpiemonte.no, form included. GitHub is tested against a stand-in only.
+0.3.0, 2027-01-01: the publish button. In use on mittpiemonte.no, form included. Publishing to GitHub was tested on a real, empty private repository on 2027-01-02; GitHub Pages was not.
