@@ -10,3 +10,4 @@ if ( is_string( $dir ) && preg_match( '/^static-push-[a-f0-9]{32}$/', $dir ) ) {
 foreach ( array( 'settings', 'tokens', 'job', 'last', 'accepted', 'dir' ) as $name ) {
 	delete_option( 'static_push_' . $name );
 }
+delete_site_option( 'external_updates-static-push' ); // Kept by the update checker.

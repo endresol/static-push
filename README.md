@@ -7,8 +7,11 @@ Made because EtchwpKits Companion does far more than needed and Static Publisher
 
 ## Install
 
-Download this repository (Code, Download ZIP) and put the inner `static-push` folder in `wp-content/plugins/`, or run
-`./build-zip.sh` and upload the zip it makes under Plugins, Add New.
+Download `static-push-<version>.zip` from the [latest release](https://github.com/endresol/static-push/releases/latest)
+and upload it under Plugins, Add New. (`./build-zip.sh` makes the same zip.)
+
+New versions then show up under Dashboard, Updates, like any other plugin. **Check for updates** on the Plugins page
+looks right away; otherwise WordPress looks twice a day. Versions before 0.4.0 can't do this: upload 0.4.0 by hand once.
 
 ## Use
 
@@ -93,6 +96,16 @@ Etch update. `class-forms.php` prepares the forms and
 `assets/form-worker.js` answers them. Tests: `wp eval-file tests/publishers.php` (full builds against stand-ins for both
 APIs) and `node --test tests/form-worker.test.mjs`. `./build-zip.sh` makes the upload zip.
 
+## Releasing a version
+
+1. Set the version in `static-push/static-push.php` (the header and `VERSION`) and describe it in `CHANGELOG.md`.
+2. Commit, then `git tag v0.4.0` and `git push origin main v0.4.0`.
+
+`.github/workflows/release.yml` then checks that the numbers match, builds the zip and makes the release with the zip
+attached and the notes from `CHANGELOG.md`. Sites only look at releases that have that zip. `class-updates.php` does it
+with [plugin-update-checker](https://github.com/YahnisElsts/plugin-update-checker) 5.6 (MIT), a copy that is not to be
+edited.
+
 ## Status
 
-0.3.0, 2027-01-01: the publish button. In use on mittpiemonte.no, form included. Publishing to GitHub was tested on a real, empty private repository on 2027-01-02; GitHub Pages was not.
+0.4.0, 2027-01-02: updates from GitHub. In use on mittpiemonte.no, form included. Publishing to GitHub was tested on a real, empty private repository on 2027-01-02; GitHub Pages was not.

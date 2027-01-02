@@ -2,24 +2,24 @@
 /**
  * Plugin Name:       Static Push
  * Description:       Publishes a static copy of this site to Cloudflare or GitHub, or saves it as a zip. One page, one button.
- * Version:           0.3.0
+ * Version:           0.4.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            NormadicStudio
  * Author URI:        https://normadicstudio.com
  * License:           GPL-2.0-or-later
  * Text Domain:       static-push
- * Update URI:        false
+ * Update URI:        https://github.com/endresol/static-push
  */
 
 namespace NormadicStudio\StaticPush;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION   = '0.3.0';
+const VERSION   = '0.4.0';
 const FRESH_ARG = 'static-push-fresh';
 
-foreach ( array( 'urls', 'settings', 'forms', 'crawler', 'cloudflare', 'github', 'zip', 'changes', 'job', 'admin', 'button' ) as $part ) {
+foreach ( array( 'urls', 'settings', 'forms', 'crawler', 'cloudflare', 'github', 'zip', 'changes', 'job', 'admin', 'button', 'updates' ) as $part ) {
 	require __DIR__ . "/includes/class-$part.php";
 }
 
@@ -47,6 +47,9 @@ if ( is_admin() ) {
 	Admin::boot();
 }
 Button::boot();
+if ( is_admin() || wp_doing_cron() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
+	Updates::boot();
+}
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require __DIR__ . '/includes/class-cli.php';
 	\WP_CLI::add_command( 'static-push', CLI::class );

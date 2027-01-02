@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the version
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -qxF " * Version:           $v" static-push/static-push.php
+          grep -qF "const VERSION   = '$v';" static-push/static-push.php
+          awk -v v="$v" '/^## /{on = ($2 == v); next} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+
+      - name: Test
+        run: node --test tests/form-worker.test.mjs
+
+      - name: Build the zip and make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./build-zip.sh
+          gh release create "$GITHUB_REF_NAME" "dist/static-push-${GITHUB_REF_NAME#v}.zip" \
+            --verify-tag --title "${GITHUB_REF_NAME#v}" --notes-file notes.md
